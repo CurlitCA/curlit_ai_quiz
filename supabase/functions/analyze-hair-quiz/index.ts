@@ -1,6 +1,34 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+// Helper function to send email asynchronously
+async function sendEmailAsync(email: string, name: string, response: AIResponse, source: string | null) {
+  try {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    
+    // Call the send-results-email Edge Function
+    const emailFunctionUrl = `${supabaseUrl}/functions/v1/send-results-email`;
+    
+    await fetch(emailFunctionUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${supabaseServiceKey}`,
+      },
+      body: JSON.stringify({
+        email,
+        name,
+        results: response,
+        source
+      }),
+    });
+  } catch (error) {
+    console.error('Error calling email function:', error);
+    throw error;
+  }
+}
+
 interface QuizAnswer {
   [questionId: number]: string;
 }
@@ -10,6 +38,7 @@ interface RequestBody {
   name: string;
   email: string;
   phone: string;
+  source?: string;
 }
 
 interface ProductRecommendation {
@@ -290,6 +319,30 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // Get user_id from Authorization header
+    const authHeader = req.headers.get('Authorization');
+    let userId: string | null = null;
+    
+    if (authHeader) {
+      try {
+        const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+        const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+        const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+          global: {
+            headers: { Authorization: authHeader }
+          }
+        });
+        
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (!userError && user) {
+          userId = user.id;
+        }
+      } catch (error) {
+        console.error('Error getting user from auth header:', error);
+        // Continue without user_id if auth fails
+      }
+    }
+
     const body: RequestBody = await req.json();
     const { answers, name, email, phone } = body;
 
@@ -455,18 +508,35 @@ Respond in JSON format with step-by-step routine instructions:
               hairType
             };
             
-            // Save to database
+            // Save to database with full AI response data
             const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
             const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
             const supabase = createClient(supabaseUrl, supabaseKey);
             
-            await supabase.from('quiz_responses').insert({
+            const { error: dbError } = await supabase.from('quiz_responses').insert({
+              user_id: userId,
               name,
               email,
               phone,
               answers,
-              recommended_products: recommendedProducts
+              recommended_products: recommendedProducts,
+              hair_type_name: response.hairTypeName,
+              hair_type_description: response.hairTypeDescription,
+              routine_steps: response.routineSteps,
+              product_instructions: response.productInstructions,
+              upsell_message: response.upsellMessage,
+              hair_type: response.hairType
             });
+            
+            if (dbError) {
+              console.error('Database insert error:', dbError);
+            } else {
+              // Send email asynchronously (don't wait for it)
+              sendEmailAsync(email, name, response, body.source || null).catch(err => {
+                console.error('Email sending error:', err);
+                // Don't fail the request if email fails
+              });
+            }
             
             return new Response(
               JSON.stringify(response),
@@ -498,18 +568,35 @@ Respond in JSON format with step-by-step routine instructions:
       hairType
     };
     
-    // Save to database
+    // Save to database with full AI response data
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
     
-    await supabase.from('quiz_responses').insert({
+    const { error: dbError } = await supabase.from('quiz_responses').insert({
+      user_id: userId,
       name,
       email,
       phone,
       answers,
-      recommended_products: recommendedProducts
+      recommended_products: recommendedProducts,
+      hair_type_name: response.hairTypeName,
+      hair_type_description: response.hairTypeDescription,
+      routine_steps: response.routineSteps,
+      product_instructions: response.productInstructions,
+      upsell_message: response.upsellMessage,
+      hair_type: response.hairType
     });
+    
+    if (dbError) {
+      console.error('Database insert error:', dbError);
+    } else {
+      // Send email asynchronously (don't wait for it)
+      sendEmailAsync(email, name, response, body.source || null).catch(err => {
+        console.error('Email sending error:', err);
+        // Don't fail the request if email fails
+      });
+    }
     
     return new Response(
       JSON.stringify(response),
