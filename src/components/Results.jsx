@@ -248,11 +248,11 @@ export default function Results({
                     <div className="p-4">
                       <div className="flex flex-col gap-4">
                         {product.imageUrl && (
-                          <div className="w-full h-48 rounded-xl overflow-hidden shadow-lg">
+                          <div className="w-full rounded-xl overflow-hidden shadow-lg">
                             <img
                               src={product.imageUrl}
                               alt={product.name}
-                              className="w-full h-full object-cover"
+                              className="w-full h-auto object-contain"
                               onError={(e) => {
                                 e.target.src = 'https://via.placeholder.com/400?text=Product+Image'
                               }}
@@ -424,11 +424,11 @@ export default function Results({
                       <div className="p-4">
                         <div className="flex flex-col gap-4">
                           {product.imageUrl && (
-                            <div className="w-full h-48 rounded-xl overflow-hidden shadow-lg">
+                            <div className="w-full rounded-xl overflow-hidden shadow-lg">
                               <img
                                 src={product.imageUrl}
                                 alt={product.name}
-                                className="w-full h-full object-cover"
+                                className="w-full h-auto object-contain"
                                 onError={(e) => {
                                   e.target.src = 'https://via.placeholder.com/400?text=Product+Image'
                                 }}
