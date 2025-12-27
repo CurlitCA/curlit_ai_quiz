@@ -86,12 +86,16 @@ const QUESTIONS = [
 
 // Product images for the carousel
 const CAROUSEL_IMAGES = [
-  'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=80',
-  'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=800&q=80',
-  'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=800&q=80',
-  'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=800&q=80',
-  'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80',
-  'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=80'
+  '/assests/carousel_images/2. bg.webp',
+  '/assests/carousel_images/2.webp',
+  '/assests/carousel_images/3. benefits .webp',
+  '/assests/carousel_images/3.webp',
+  '/assests/carousel_images/7.webp',
+  '/assests/carousel_images/8.webp',
+  '/assests/carousel_images/curly bundle-18.webp',
+  '/assests/carousel_images/curly bundle-19.webp',
+  '/assests/carousel_images/wavy pix 2.webp',
+  '/assests/carousel_images/wavy pix2.webp'
 ]
 
 export default function Quiz({ answers, onAnswerChange, onComplete }) {
