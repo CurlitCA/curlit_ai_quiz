@@ -38,10 +38,10 @@ export default function Loading({ imageUrls = [] }) {
 
       <div className="text-center">
         <h2 className="text-3xl font-bold text-gray-800 mb-4">
-          AI is analyzing your hair type...
+          We are analyzing your hair type...
         </h2>
         <p className="text-gray-600 mb-6">
-          Our AI is carefully reviewing your answers to find the perfect products for you
+          Our AI is carefully reviewing your answers to find the perfect products for you.
         </p>
         
         <div className="flex justify-center space-x-2">
